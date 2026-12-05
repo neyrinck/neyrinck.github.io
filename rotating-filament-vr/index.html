@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#020208" />
     <title>Rotating Filament — Light Field Prototype</title>
+    <script type="module" crossorigin src="/rotating-filament-vr/assets/index-DIKmOfAM.js"></script>
+    <link rel="stylesheet" crossorigin href="/rotating-filament-vr/assets/index-uis0-A04.css">
   </head>
   <body class="hud-hidden">
     <canvas id="scene"></canvas>
@@ -14,7 +16,7 @@
         <div class="title">ROTATING FILAMENT</div>
         <button id="hideHud" class="hud-visibility" type="button" aria-label="Hide settings">hide</button>
       </div>
-      <div class="subtitle">light-field / WebXR prototype · v0.29</div>
+      <div class="subtitle">light-field / WebXR prototype · v0.30</div>
 
       <button id="recenterView" class="wide-toggle" type="button">recenter outside view</button>
 
@@ -62,7 +64,7 @@
       <div class="hint">Mouse-click near a galaxy for orientation · Drag to orbit · scroll to zoom · R to recenter · Enter VR for Quest</div>
     </aside>
 
-    <button id="showHud" class="hud-show" type="button" aria-label="Show settings">settings</button>
+    <button id="showHud" class="hud-show hud-menu-icon" type="button" aria-label="Show settings" title="Show settings">≡</button>
 
     <aside id="galaxyInfoCard" class="galaxy-info-card" hidden aria-live="polite">
       <button id="closeGalaxyInfo" class="galaxy-info-close" type="button" aria-label="Close galaxy information">×</button>
@@ -70,6 +72,5 @@
     </aside>
 
     <div id="status">Earth = −x · plane of sky = yz · LOS depth is interpretive</div>
-    <script type="module" src="/src/main.js"></script>
   </body>
 </html>

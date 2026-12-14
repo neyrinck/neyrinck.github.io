@@ -1,0 +1,272 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <title>ZOBOV Instructions</title>
+                                                                        
+   
+  <meta http-equiv="content-type"
+ content="text/html; charset=ISO-8859-1">
+                               
+  <meta name="author" content="Mark Neyrinck">
+                               
+  <meta name="description" content="ZOBOV Documentation">
+</head>
+  <body text="#000000" bgcolor="#ffffff" link="#000099" vlink="#990099"
+ alink="#cc0000">
+ <center><table cols="3" width="100%">
+   <tbody>	
+      <tr>
+   <td align="left" valign="top"><img src="wizfrob.gif"></td>
+   <td align="center" valign="CENTER"><h1 align="center">ZOBOV</h1><br>
+       <h3 align="center">Version 1.0 Documentation</h3></td>
+   <td align="right" valign="top"><img src="wizfrob.gif"></td>
+      </tr>
+   </tbody>
+ </table>
+ </center>
+                     
+<br><b>Note</b>: this is the documentation to ZOBOV v.1.0, not the
+current version, included in <a href="voboz1.2.tgz">voboz1.2.tgz</a>.
+It's now easier to install, but otherwise it's about the same.  See
+the README in voboz1.2.tgz for more info.  This disclaimer may
+disappear if I get around to updating the text below.
+<p>
+
+&nbsp;&nbsp;&nbsp;ZOBOV (ZOnes Bordering On Voidness) is a
+parameter-free algorithm designed to detect haloes in N-body
+cosmological simulations, written by Mark Neyrinck.  It is an
+inversion of the halo-finding algorithm, VOBOZ, which was developed
+with the guidance of Andrew Hamilton and Nick Gnedin. &nbsp;This file
+contains instructions on installing and using ZOBOV. &nbsp;It would be
+difficult to use these instructions by themselves; they are intended
+to be used in conjunction with the paper describing ZOBOV, available
+at <a href="http://arxiv.org/abs/0712.3049">arXiv:/0712.3049</a>.
+&nbsp;I hope that, with help from the paper, this file contains enough
+information to get one started using ZOBOV. &nbsp;Of course,
+questions, comments, and bug reports (without absolute guarantees of
+prompt fixing) are very welcome; please direct them to <a
+href="mailto:Mark.Neyrinck%28at%29colorado.edu">Mark Neyrinck</a>.
+&nbsp;This is free software, which may be freely copied, modified, and
+redistributed, as long as ZOBOV and its author are acknowledged.&nbsp;
+There is no warranty or other guarantee of fitness for ZOBOV; it is
+provided "as is."<br> <br> &nbsp;&nbsp;&nbsp; The URL of this file is
+<a
+href="http://www.ifa.hawaii.edu/~neyrinck/voboz/zobovhelp.html">http://www.ifa.hawaii.edu/~neyrinck/voboz/zobovhelp.html</a>.<br>
+ 
+        <br>
+          &nbsp;&nbsp;&nbsp; Click <a
+ href="index.html">here</a> to go back to
+     the VOBOZ/ZOBOV home page. &nbsp;This document was last updated on Jan 5, 2008.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; Here is a table of contents, for easy navigation:<br>
+          <b><a href="#Installation">Installation</a><br>
+          <a href="#Use">Use</a><br>
+          &nbsp;&nbsp;&nbsp; <a href="#voz">voz</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#vozinit">vozinit</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#voz1b1">voz1b1</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#voztie">voztie</a><br>
+          &nbsp;&nbsp;&nbsp; <a href="#jozov_">jozov</a></b><br>
+                     
+<h2><a name="Installation"></a>Installation</h2>
+ &nbsp;&nbsp;&nbsp;&nbsp; Assuming you already have a computer and a C
+ compiler for it, there are two things that you need to download to
+ use ZOBOV: our software, <a
+ href="zobov1.0.tgz"><tt>zobov1.0.tgz</tt></a>; and the <a
+ href="http://www.qhull.org">Qhull</a> package, <tt><a
+ href="qhull2002.1.tgz">qhull2002.1.tgz</a></tt>.  ZOBOV
+ might work on later versions of the Qhull software, but maybe not.<p>
+
+           &nbsp;&nbsp;&nbsp; To install ZOBOV, first gunzip and untar the
+ Qhull    package  into its own directory (e.g. <tt>~/qhull2002.1/</tt>).&nbsp;
+ Go   into the  <tt>./src</tt> directory therefrom (e.g. <tt>~/qhull2002.1/src/</tt>), 
+    and  mess around with the <tt>Makefile</tt> until it lets you compile 
+everything     via <tt>make</tt>. &nbsp;Qhull also includes a utility which 
+is supposed   to ease this process,  <tt>Make-config.sh</tt>.<br>
+           <br>
+           &nbsp;&nbsp;&nbsp; Next, you get to compile ZOBOV itself. &nbsp;Gunzip
+ and untar   <tt>zobov.tar.gz</tt>, whose contents will go into their own,
+ <tt>zobov/</tt> directory. &nbsp;You  should get the following files:<br>
+           <tt><br>
+           Makefile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; jozov.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  voz.h&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; voztie.c<br>
+    readfiles.c&nbsp;&nbsp;
+  voz1b1.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; vozutil.c<br>
+    findrtop.c&nbsp;&nbsp;&nbsp; readme.txt&nbsp;&nbsp;&nbsp; vozinit.c</tt><br>
+    <br>
+  Now,  unfortunately, more <tt>Makefile</tt> fiddling may be necessary
+ in  the ZOBOV  directory, but
+ "<tt>make</tt>" should produce for you a quartet of useful programs. &nbsp;Make
+ sure that the directories linking to the Qhull header files and library
+file  are correct in the <tt>Makefile</tt>. &nbsp;By  default, the <tt>Makefile</tt>
+  is set to work with a gcc C-compiler. &nbsp;Please email me if you encounter difficulties.<br>
+           <br>
+                     
+<h2><a name="Use"></a>Use</h2>
+           &nbsp;&nbsp;&nbsp; The ZOBOV algorithm has two steps: (1) computing
+    the  Voronoi diagram of the simulation particles, returning the volume
+ of   each  particle and its set of adjacent particles (the same as the first step of VOBOZ); and (2) grouping them
+into  prospective  voids. &nbsp; There 
+are thus two different groups of programs comprising ZOBOV:<br>
+           <br>
+                     
+<h3><a name="voz"></a>voz<br>
+          </h3>
+           &nbsp;&nbsp;&nbsp; This trio of programs (VOronoi Zones) computes
+  the   Voronoi  diagram of a set of particles satisfying periodic boundary
+  conditions,   and,  for each particle, the programs return the volume of
+ its Voronoi cell,   and  its set of Voronoi adjacencies. &nbsp;This step
+is broken into three   steps  because the memory requirements of computing
+the Voronoi diagram can  be prohibitive  if a large simulation is analyzed
+directly. &nbsp;So, we break up the simulation  into at least two equal parts
+in each dimension,  resulting in at least eight  "sub-boxes."<br>
+           <br>
+                   
+<h3><a name="vozinit"></a>vozinit</h3>
+          &nbsp;&nbsp;&nbsp; This first program does not actually have to 
+be  run,   but it gives some idea of how equal the partition of the simulation
+  will  be, checks that the number of guard points is sufficient, and generates 
+  a  script file which may be used to complete the "voz" step. &nbsp;The input
+  parameters are: <br>
+           <tt><br>
+           arg1: position file</tt> -- discussed below<br>
+           <tt>arg2: buffer size (default 0.1)</tt> -- discussed below<br>
+           <tt>arg3: box size</tt> -- the range of positions of particles 
+in  each   dimension <br>
+          <tt> arg4: number of divisions (default 2)</tt> -- the no. of partitions
+     in each dimension; must be at least 2 (giving 8 sub-boxes) <br>
+          <tt> arg5: suffix describing this run </tt>-- a label for the output
+   files<br>
+           <br>
+           &nbsp;&nbsp;&nbsp; The position file contains the positions of 
+all   particles.    &nbsp;By default, this is a Fortran 77 - formatted file, 
+written   as below.&nbsp;&nbsp;    The user may also wish to modify the input 
+format   in <tt>readfiles.c</tt>    to suit his/her own data format.<br>
+           <br>
+           <tt>open(unit=1, file=outname, form='unformatted')<br>
+           </tt><tt>write(1) num_particles<br>
+           write(1) (x(i),i=1,num_particles)<br>
+           write(1) (y(i),i=1,num_particles)<br>
+           write(1) (z(i),i=1,num_particles)<br>
+           close(1)<br>
+           </tt>&nbsp;<br>
+           &nbsp;&nbsp;&nbsp;&nbsp; The buffer size sets the size, in units 
+ such   that  the box size of the data cube is 1, of the buffer around each 
+ sub-box   when  calculating the Voronoi diagram. &nbsp;To reduce the amount 
+ of memory   required,  ZOBOV divides the particle data cube into at least 
+ two equal parts  in each  dimension, resulting in a minimum of eight sub-boxes. 
+ &nbsp;Undoubtedly,    particles along the edge of each sub-box will have 
+neighbors outside it,   and the buffer should be big enough to catch all neighbors.
+&nbsp;To make   sure that it is big enough, guard particles are deployed
+inside the buffer.   &nbsp;If a guard particle is returned as a neighbor
+of particle <i>p</i>  inside the sub-box, there is a chance that a particle
+outside the buffer should be included in <i>p</i>'s list of neighbors (which
+also affects the volume returned). &nbsp;See the paper for more details on
+this process.  <br>
+           &nbsp;&nbsp;&nbsp; It is possible that, for a given border size, 
+ there    will  be an insufficient number of guard points, a hard-coded number. 
+ &nbsp;    If  <tt>vozinit</tt> gives you an error message declaring as much, 
+ you will   have  to either increase the buffer size, or increase the number 
+ of guard   points,  set in <tt>voz.h</tt>.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; The output of <tt>vozinit</tt> is a script file
+  which,    if paths are defined to allow it, will run<tt> voz1b1</tt> on
+each  sub-box,  and then <tt>voztie</tt>:<br>
+                   
+<h3><a name="voz1b1"></a>voz1b1</h3>
+           &nbsp;&nbsp;&nbsp; This program (VOZ one-by-one) calculates the
+ Voronoi     diagram on one sub-box of the data cube. &nbsp;Ideally, one
+would  not have    to use the input parameters, since they would be set in
+the <tt>vozinit</tt>      script file, but one argument might have to be
+changed if a guard point    is  encountered while diagramming one of the
+sub-boxes. &nbsp;Only the sub-box(es)     encountering guard particles need
+be rediagrammed. Here are the relevant    arguments:<br>
+          <tt><br>
+          arg2: border size<br>
+          arg6-8: 0 to (Ndiv-1)</tt><br>
+          <br>
+          &nbsp;&nbsp;&nbsp; If a guard point is encountered, the easiest 
+way   to  fix  the problem is to expand the border size (which will result 
+in a  larger  memory  requirement, and calculation time). &nbsp;This may require
+  the number  of guard particles to be increased in <tt>voz.h</tt> and <tt>voz1b1</tt>
+  to be recompiled. &nbsp;Arguments 6-8 are labels for the sub-box being
+calculated.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; The output of <tt>voz1b1</tt> is a file containing 
+   the  Voronoi adjacencies and volumes of particles in the sub-box: <tt>part.%s.%02d.%02d.%02d</tt>,
+     where <tt>%s</tt> is the "suffix," and the <tt>%02d</tt>'s are the three
+    two-digit labels identifying the sub-box.<br>
+                   
+<h3><a name="voztie"></a>voztie</h3>
+            &nbsp;&nbsp;&nbsp; This program ties the sub-boxes together,
+returning      single adjacency (<tt>adj%s.dat</tt>, where <tt>%s</tt> is
+the "suffix,")      and volume  (<tt>vol%s.dat</tt>) files for the whole
+datacube. &nbsp;The     volume file is formatted simply in C (not Fortran77)
+format: it consists    of a 4-byte integer containing the number of particles,
+followed by an array    of 4-byte floats containing each particle volume.
+&nbsp;The adjacency file    is formatted in a more complicated manner to
+reduce its size from the doubly    linked list used within the code. &nbsp;If
+you wish to access this, please    look at the <tt>voztie.c</tt> code, or
+the <tt>jozov.c</tt> code, which  reads  the adjacency file. <br>
+                      
+<h3><a name="jozov_"></a>jozov<br> </h3> &nbsp;&nbsp;&nbsp; This
+ program (JOin ZOnes to form Voids) first finds "zones" (one for each
+ density minimum), and then links them together in the manner
+ described in the paper. &nbsp;Its arguments are:<p>
+<tt>
+arg1: adjacency file<br>
+arg2: volume file<br>
+arg3: output file containing particles in each zone<br>
+arg4: output file containing zones in each void<br>
+arg5: output text file<br>
+arg6: Density threshold (0 for no threshold)</tt>
+
+<p>&nbsp;&nbsp;&nbsp; The density threshold is an optional parameter,
+which can limit the growth of voids into high-density regions.  For
+example, if this is set to 0.2 (the canonical density of a void,
+overdensity -0.8), voids will not include zones with minimum density
+>0.2 times the mean.  Note that this does not mean that voids cannot
+include individual particles of density > 0.2.  If this parameter is
+zero, then ZOBOV will attain its full parameter-independence.
+However, you might find voids extending alarmingly into haloes.
+
+<p>&nbsp;&nbsp;&nbsp; There are 3 outputs of <tt>jozov</tt>: a zone
+membership file which contains the particles in each zone; a void membership file containing the
+zones in each void, and a text file. &nbsp;For the format of the first two files, please see the code. &nbsp;Here is an example text file.  The results may not be typical, because the simulation they come from has very low mass resolution.<p>
+
+<tt>2097152 particles, 21700 voids.<br>
+Void# FileVoid# CoreParticle CoreDens ZoneVol Zone#Part Void#Zones VoidVol Void#Part VoidDensContrast VoidProb<br>
+1 2662 260883 2.032275e-01 2.974649e+02 259 21700 2.097152e+06 2097152 1279.210938 0.00e+00<br>
+2 8645 834829 2.833641e-01 1.838204e+02 293 1 1.838204e+02 293 2.221071 4.75e-04<br>
+3 4669 451867 2.042070e-01 7.996089e+02 696 11766 1.499532e+06 1383822 2.162961 7.65e-04<br>
+.<br>
+.<br>
+.<br>
+21698 2488 243485 5.446460e-01 3.238563e+01 54 1 3.238563e+01 54 1.000017 1.00e-00<br>
+21699 4314 413373 3.878621e-01 8.989334e+01 121 1 8.989334e+01 121 1.000003 1.00e-00<br>
+21700 14565 1421200 3.783489e-01 1.347543e+01 11 1 1.347543e+01 11 1.000001 1.00e-00</tt><p>
+
+Here is a key:
+<ul>
+<li><tt>Void#</tt>: What rank the void has, in decreasing order of VoidDensContrast.<br>
+<li><tt>FileVoid#</tt>: The number of this void (starting with 0) in the first two files.<br>
+<li><tt>CoreParticle</tt>: The particle number (starting with 0) of the void's (and zone's) core particle (i.e. if CoreParticle=2, it would be the third particle in vol...dat and adj...dat).  Currently, because jozov does not load in particle positions (saving memory), looking up the coordinates of this particle in the original position file is currently the only way of finding the x,y,z position of the core of the void.  With some prodding, the author might change this.<br>
+<li><tt>CoreDens</tt>: The density, in units of the mean, of the void's core particle.<br>
+<li><tt>ZoneVol</tt>: The volume of the central zone of the void, in units of the volume occupied by a mean-density particle.<br>
+<li><tt>Zone#Part</tt>: The number of particles in the central zone of the void.<br>
+<li><tt>Void#Zones</tt>: The number of zones in the void.<br>
+<li><tt>VoidVol</tt>: The volume of the void, in units of the volume occupied by a mean-density particle.<br>
+<li><tt>Void#Part</tt>: The number of particles in the void.<br>
+<li><tt>VoidDensContrast</tt>: The density contrast of the void, i.e. the ratio between the critical density at which water in that zone would flow into a deeper zone to the minimum density.<br>
+<li><tt>VoidProb</tt>: The probability that that DensContrast would arise from Poisson noise, using eq. 1 of <a href="http://arxiv.org/abs/0712.3049">the ZOBOV paper</a>.  This probability is based on a fit to the probability distribution of DensContrasts from a Poisson particle distribution.
+</ul><p>
+
+Note that in this example, the largest void encompasses the whole
+simulation.  This is because subvoids are also enumerated in the list
+(i.e. particles may belong to multiple voids).  If this situation is
+undesirable, a density threshold may be imposed in <tt>jozov</tt>, or
+subvoids can be removed from voids (e.g., particles may be assigned to
+the void they belong to with the smallest probability over some
+cut-off).
+
+</body>
+</html>

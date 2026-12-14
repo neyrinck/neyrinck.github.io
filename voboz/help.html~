@@ -1,0 +1,365 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <title>VOBOZ Instructions</title>
+                                                                        
+   
+  <meta http-equiv="content-type"
+ content="text/html; charset=ISO-8859-1">
+                               
+  <meta name="author" content="Mark Neyrinck">
+                               
+  <meta name="description" content="VOBOZ Documentation">
+</head>
+  <body text="#000000" bgcolor="#ffffff" link="#000099" vlink="#990099"
+ alink="#cc0000">
+ <center><table cols="3" width="100%">
+   <tbody>	
+      <tr>
+   <td align="left" valign="top"><img src="wizfrob.gif"></td>
+   <td align="center" valign="CENTER"><h1 align="center">VOBOZ</h1><br>
+       <h3 align="center">Version 1.02 Documentation</h3></td>
+   <td align="right" valign="top"><img src="wizfrob.gif"></td>
+      </tr>
+   </tbody>
+ </table>
+ </center>
+                     
+
+
+<br> &nbsp;&nbsp;&nbsp;VOBOZ (VOronoi BOund Zones) is an
+"almost-parameter-free" algorithm designed to detect haloes in N-body
+cosmological simulations, written by Mark Neyrinck, with "advice" from my
+advisors, Andrew Hamilton and Nick Gnedin. &nbsp;This file contains
+instructions on installing and using VOBOZ. &nbsp;It would be difficult to
+use these instructions by themselves; they are intended to be used in
+conjunction with the paper describing VOBOZ, available at <a
+href="http://lanl.arxiv.org/abs/astro-ph/0402346">astro-ph/0402346</a>.
+&nbsp;However, we hope that, with help from the paper, this file contains
+enough information to get one started using VOBOZ. &nbsp;Of course,
+questions, comments, and bug reports (without absolute guarantees of prompt
+fixing) are very welcome; please direct them to <a
+href="mailto:Mark.Neyrinck%28at%29colorado.edu">Mark Neyrinck</a>.
+&nbsp;This is free software, which may be freely copied, modified, and
+redistributed, as long as the authors are acknowledged.&nbsp; There is no
+warranty or other guarantee of fitness for VOBOZ; it is provided "as
+is."<br> <br> &nbsp;&nbsp;&nbsp; The URL of this file is <a
+href="http://casa.colorado.edu/%7Eneyrinck/voboz/help.html">http://casa.colorado.edu/~neyrinck/voboz/help.html</a>.<br>
+ 
+        <br>
+          &nbsp;&nbsp;&nbsp; Click <a
+ href="http://casa.colorado.edu/%7Eneyrinck/voboz">here</a> to go back to
+     the VOBOZ home page. &nbsp;This document was last updated on 12/31/2004.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; Here is a table of contents, for easy navigation:<br>
+          <b><a href="#Installation">Installation</a><br>
+          <a href="#Use">Use</a><br>
+          &nbsp;&nbsp;&nbsp; <a href="#voz">voz</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#vozinit">vozinit</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#voz1b1">voz1b1</a><br>
+          &nbsp;&nbsp;&nbsp; &nbsp;&nbsp;&nbsp; <a href="#voztie">voztie</a><br>
+          &nbsp;&nbsp;&nbsp; <a href="#jovoz_">jovoz</a><br>
+          &nbsp;&nbsp;&nbsp; <a href="#boz_">boz</a></b><br>
+                     
+<h2><a name="Installation"></a>Installation</h2>
+           &nbsp;&nbsp;&nbsp;&nbsp; Assuming you already have a UNIX computer 
+  and   a  C compiler for it, there are two things that you need to download 
+  to use  VOBOZ: our software, <a href="voboz1.02.tar.gz"><tt>voboz.tar.gz</tt></a>; 
+  and the <a href="http://www.qhull.org">Qhull</a> package, <tt><a
+ href="qhull-2003.1-src.tgz">qhull-2003.1-src.tgz</a></tt>. &nbsp;On a Sun
+ workstation, I have had difficulty getting this newest version of Qhull
+to  compile; if this happens to you, try the penultimate version, <tt><a
+ href="file:///home/origins/neyrinck/public_html/voboz/qhull2002.1.tgz">qhull2002.1.tgz</a></tt>)<br>
+           <br>
+           &nbsp;&nbsp;&nbsp; To install VOBOZ, first gunzip and untar the
+ Qhull    package  into its own directory (e.g. <tt>~/qhull-2003.1/</tt>).&nbsp;
+ Go   into the  <tt>./src</tt> directory therefrom (e.g. <tt>~/qhull-2003.1/src/</tt>), 
+    and  mess around with the <tt>Makefile</tt> until it lets you compile 
+everything     via <tt>make</tt>. &nbsp;Qhull also includes a utility which 
+is supposed   to ease this process,  <tt>Make-config.sh</tt>.<br>
+           <br>
+           &nbsp;&nbsp;&nbsp; Next, you get to compile VOBOZ itself. &nbsp;Gunzip
+ and untar   <tt>voboz.tar.gz</tt>, whose contents will go into their own,
+ <tt>voboz/</tt> directory. &nbsp;You  should get the following files:<br>
+           <tt><br>
+           Makefile&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; jovoz.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  voz.h&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; voztie.c<br>
+    boz.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; readfiles.c&nbsp;&nbsp;
+  voz1b1.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; vozutil.c<br>
+    findrtop.c&nbsp;&nbsp;&nbsp; readme.txt&nbsp;&nbsp;&nbsp; vozinit.c</tt><br>
+    <br>
+  Now,  unfortunately, more <tt>Makefile</tt> fiddling will probably be necessary
+ in  the VOBOZ  directory, but we sincerely hope that without too much trouble,
+ "<tt>make</tt>" will produce for you a quintet of useful programs. &nbsp;Make
+ sure that the directories linking to the Qhull header files and library
+file  are correct in the <tt>Makefile</tt>. &nbsp;By  default, the <tt>Makefile</tt>
+  is set to work on the IBM p690 supercomputer  at NCSA. &nbsp;Please email
+ me if you encounter difficulties.<br>
+           <br>
+                     
+<h2><a name="Use"></a>Use</h2>
+           &nbsp;&nbsp;&nbsp; The VOBOZ algorithm has three steps: (1) computing
+    the  Voronoi diagram of the simulation particles, returning the volume
+ of   each  particle and its set of adjacent particles; (2) grouping them
+into  prospective  haloes; and (3) discarding particles in each halo which
+are not bound to it, possibly destroying the halo. &nbsp;Likewise, there
+are three different groups of programs comprising VOBOZ:<br>
+           <br>
+                     
+<h3><a name="voz"></a>voz<br>
+          </h3>
+           &nbsp;&nbsp;&nbsp; This trio of programs (VOronoi Zones) computes
+  the   Voronoi  diagram of a set of particles satisfying periodic boundary
+  conditions,   and,  for each particle, the programs return the volume of
+ its Voronoi cell,   and  its set of Voronoi adjacencies. &nbsp;This step
+is broken into three   steps  because the memory requirements of computing
+the Voronoi diagram can  be prohibitive  if a large simulation is analyzed
+directly. &nbsp;So, we break up the simulation  into at least two equal parts
+in each dimension,  resulting in at least eight  "sub-boxes."<br>
+           <br>
+                   
+<h3><a name="vozinit"></a>vozinit</h3>
+          &nbsp;&nbsp;&nbsp; This first program does not actually have to 
+be  run,   but it gives some idea of how equal the partition of the simulation
+  will  be, checks that the number of guard points is sufficient, and generates 
+  a  script file which may be used to complete the "voz" step. &nbsp;The input
+  parameters are: <br>
+           <tt><br>
+           arg1: position file</tt> -- discussed below<br>
+           <tt>arg2: buffer size (default 0.1)</tt> -- discussed below<br>
+           <tt>arg3: box size</tt> -- the range of positions of particles 
+in  each   dimension <br>
+          <tt> arg4: number of divisions (default 2)</tt> -- the no. of partitions
+     in each dimension; must be at least 2 (giving 8 sub-boxes) <br>
+          <tt> arg5: suffix describing this run </tt>-- a label for the output
+   files<br>
+           <br>
+           &nbsp;&nbsp;&nbsp; The position file contains the positions of 
+all   particles.    &nbsp;By default, this is a Fortran 77 - formatted file, 
+written   as below.&nbsp;&nbsp;    The user may also wish to modify the input 
+format   in <tt>readfiles.c</tt>    to suit his/her own data format.<br>
+           <br>
+           <tt>open(unit=1, file=outname, form='unformatted')<br>
+           </tt><tt>write(1) num_particles<br>
+           write(1) (x(i),i=1,num_particles)<br>
+           write(1) (y(i),i=1,num_particles)<br>
+           write(1) (z(i),i=1,num_particles)<br>
+           close(1)<br>
+           </tt>&nbsp;<br>
+           &nbsp;&nbsp;&nbsp;&nbsp; The buffer size sets the size, in units 
+ such   that  the box size of the data cube is 1, of the buffer around each 
+ sub-box   when  calculating the Voronoi diagram. &nbsp;To reduce the amount 
+ of memory   required,  VOBOZ divides the particle data cube into at least 
+ two equal parts  in each  dimension, resulting in a minimum of eight sub-boxes. 
+ &nbsp;Undoubtedly,    particles along the edge of each sub-box will have 
+neighbors outside it,   and the buffer should be big enough to catch all neighbors.
+&nbsp;To make   sure that it is big enough, guard particles are deployed
+inside the buffer.   &nbsp;If a guard particle is returned as a neighbor
+of particle <i>p</i>  inside the sub-box, there is a chance that a particle
+outside the buffer should be included in <i>p</i>'s list of neighbors (which
+also affects the volume returned). &nbsp;See the paper for more details on
+this process.  <br>
+           &nbsp;&nbsp;&nbsp; It is possible that, for a given border size, 
+ there    will  be an insufficient number of guard points, a hard-coded number. 
+ &nbsp;    If  <tt>vozinit</tt> gives you an error message declaring as much, 
+ you will   have  to either increase the buffer size, or increase the number 
+ of guard   points,  set in <tt>voz.h</tt>.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; The output of <tt>vozinit</tt> is a script file
+  which,    if paths are defined to allow it, will run<tt> voz1b1</tt> on
+each  sub-box,  and then <tt>voztie</tt>:<br>
+                   
+<h3><a name="voz1b1"></a>voz1b1</h3>
+           &nbsp;&nbsp;&nbsp; This program (VOZ one-by-one) calculates the
+ Voronoi     diagram on one sub-box of the data cube. &nbsp;Ideally, one
+would  not have    to use the input parameters, since they would be set in
+the <tt>vozinit</tt>      script file, but one argument might have to be
+changed if a guard point    is  encountered while diagramming one of the
+sub-boxes. &nbsp;Only the sub-box(es)     encountering guard particles need
+be rediagrammed. Here are the relevant    arguments:<br>
+          <tt><br>
+          arg2: border size<br>
+          arg6-8: 0 to (Ndiv-1)</tt><br>
+          <br>
+          &nbsp;&nbsp;&nbsp; If a guard point is encountered, the easiest 
+way   to  fix  the problem is to expand the border size (which will result 
+in a  larger  memory  requirement, and calculation time). &nbsp;This may require
+  the number  of guard particles to be increased in <tt>voz.h</tt> and <tt>voz1b1</tt>
+  to be recompiled. &nbsp;Arguments 6-8 are labels for the sub-box being
+calculated.<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; The output of <tt>voz1b1</tt> is a file containing 
+   the  Voronoi adjacencies and volumes of particles in the sub-box: <tt>part.%s.%02d.%02d.%02d</tt>,
+     where <tt>%s</tt> is the "suffix," and the <tt>%02d</tt>'s are the three
+    two-digit labels identifying the sub-box.<br>
+                   
+<h3><a name="voztie"></a>voztie</h3>
+            &nbsp;&nbsp;&nbsp; This program ties the sub-boxes together,
+returning      single adjacency (<tt>adj%s.dat</tt>, where <tt>%s</tt> is
+the "suffix,")      and volume  (<tt>vol%s.dat</tt>) files for the whole
+datacube. &nbsp;The     volume file is formatted simply in C (not Fortran77)
+format: it consists    of a 4-byte integer containing the number of particles,
+followed by an array    of 4-byte floats containing each particle volume.
+&nbsp;The adjacency file    is formatted in a more complicated manner to
+reduce its size from the doubly    linked list used within the code. &nbsp;If
+you wish to access this, please    look at the <tt>voztie.c</tt> code, or
+the <tt>jovoz.c</tt> code, which  reads  the adjacency file. <br>
+                      
+<h3><a name="jovoz_"></a>jovoz<br>
+           </h3>
+            &nbsp;&nbsp;&nbsp; This program (JOin VOronoi Zones) first finds
+  "zones,"    (one for each density maximum) and then links them together
+in  the manner    described in the paper. &nbsp;Its arguments are:<br>
+          <tt><br>
+          arg1: adjacency file<br>
+          arg2: volume file<br>
+          arg3: output zone membership file<br>
+          arg4: output text file<br>
+          arg5: volume tolerance (e.g. 1)</tt><br>
+          <br>
+	  
+&nbsp;&nbsp;&nbsp; The volume tolerance is the main parameter present in
+VOBOZ, limiting the growth of haloes into low-density regions. &nbsp; Its
+canonical value is 0.01, corresponding to a density of 100 times the mean
+(the volumes in the volume file should have a mean density of 1).<br> <br>
+&nbsp;&nbsp;&nbsp; There are two outputs of <tt>jovoz</tt>: a zone
+membership file which contains the particles in each zone, followed by the
+zones linked to each zone, and a text file. &nbsp;The text file lists, for
+each zone: an integer identifying the zone; the number of (pre-unbinding)
+particles linked to it before a zone with a higher core density is
+encountered; the ratio of its "strongest link" (see the paper for the
+definition) volume to its peak volume, called <i>r</i> in the paper; and
+the "strongest link" volume.<br> <br>
+                   
+<h3><a name="boz_"></a>boz<br>
+           </h3>
+             &nbsp;&nbsp;&nbsp; This program (BOund Zones) removes unbound
+ particles     from the haloes found by <tt>jovoz</tt>. &nbsp;Its arguments
+ are:<br>
+          <tt><br>
+          arg1: box size<br>
+          arg2: Omega_matter<br>
+	  arg3: scale factor a<br>
+	  arg4: position file<br>
+          arg5: velocity file<br>
+          arg6: volume file<br>
+          arg7: input zone file<br>
+          arg8: output bound zone file<br>
+          arg9: output text file<br>
+          arg10: unbinding f<br>
+          </tt><br>
+          &nbsp;&nbsp;&nbsp;
+
+The new argument here is <i>f</i>.  &nbsp; To unbind particles accurately
+in high-velocity-dispersion regions, it is necessary to unbind only the
+most unbound particles first. &nbsp;This is because <tt>jovoz</tt> may have
+included some particles with quite different velocities than the velocity
+centroid of the halo, skewing the initial calculation of its velocity
+centroid. &nbsp;In practice, this is done by multiplying the potential
+energy by a factor large enough that no particles are unbound (the largest
+ratio of kinetic to potential energy of any particle in the halo), and then
+dividing this multiplier by <i>f</i> &nbsp;at each subsequent iteration,
+continuing until either the halo is completely unbound or the multiplier
+reaches unity. &nbsp;If no particles are unbound in an iteration while the
+multiplier is still descending, the multiplier is again reduced to the
+maximal ratio of kinetic to potential energy; this is to eliminate as many
+unnecessary iterations as possible. &nbsp;After the multiplier reaches one,
+the iterations continue with the true unbinding criterion until either the
+halo is completely unbound, or no particles are unbound in an
+iteration.<br>
+
+<br>
+&nbsp;&nbsp;&nbsp; If the user is cavalier with processor time, (s)he 
+ may  wish to use the parameter-free way of unbinding, one particle at a time.
+ &nbsp;There are some commented-out blocks which should facilitate changing
+ the code to do this.<br>
+<br>
+
+&nbsp;&nbsp;&nbsp; There are also a few hard-coded parameters (which should
+not affect the results) in <tt>boz</tt>: the threshold number NPTOTOL of
+particles above which a halo is unbound using the deeper and shallower
+potential bounds (see paper for details), and the number of partitions
+NGRID in each dimension into which the halo is gridded in calculating these
+bounds.  &nbsp;For haloes smaller than the threshold, the potential is
+calculated directly, an order-<i>n</i><sup>2</sup> operation. &nbsp;If
+there are haloes with large numbers of particles in the simulation, it
+might expedite things to use a large number of partitions, since the
+accuracy of the bounds increases with the number of partitions, requiring
+only one or two bounds to be calculated for more particles. &nbsp;On the
+other hand, the time spent on each halo with a number of particles above
+the threshold scales as NGRID<sup>3</sup>, so one should not be too
+cavalier in partitioning. &nbsp;A third parameter here allows one to check
+the progress of <tt>boz</tt>, telling it to report on the unbinding of
+haloes with an initial number of particles above PRNTHR.  All of these
+parameters appear in <tt>#define</tt> statements at the top of
+<tt>boz.c</tt>.<br>
+
+<br>&nbsp;&nbsp;&nbsp; <tt>boz</tt> is the only program in the package
+ which we have formally parallelized (although <tt>voz1b1</tt> may be run
+ on different parts of the simulation in parallel). &nbsp;There are several
+ "<tt>#pragma</tt>" compiler directives which have been commented out,
+ which are for the <tt>xlc_r</tt> compiler on the IBM p690 supercomputer at
+ NCSA. &nbsp;These can probably guide users wishing to parallelize under
+ other architectures, as well. &nbsp;Also, if the "output bound zone file"
+ already exists when <tt>boz</tt> is started, all of the haloes previously
+ unbound are read in from it, and progress recommences at the halo where
+ <tt>boz</tt> left off the last time.
+
+<br>&nbsp;&nbsp;&nbsp; Of course, it is vitally important, if tedious, to
+get the units right in <tt>boz</tt>. &nbsp;The velocity file is read in the
+same format as the position file, in <tt>readfiles.c</tt>. &nbsp; When
+<tt>velread(char *velfile, float ***v, float cell)</tt> is called from
+<tt>boz.c</tt>, <tt>cell</tt> should be set so that velocities in km/sec
+are returned. &nbsp;This can be done by altering the <tt>#define</tt>d NSIM
+(the "factory" setting is 256), the box size with which <tt>boz</tt> is
+called, or both; <tt>cell</tt> = boxsize/NSIM, and represents the physical
+size in Mpc/h of a cell in the simulation if there is one particle per
+cell.  &nbsp;The velocities in the file which <tt>velread</tt> is by
+default set to read must be multiplied by 100*cell to be in km/sec; it is
+likely that this is not so for the user's velocity file, so he/she should
+look at the way velocities are read and converted, and the way the
+"boundness"(kinetic+potential energy) is calculated. A key quantity to look
+it is "<tt>potfactreal</tt>," which, as indicated in the program, is
+GM_particle, times whatever unit conversions are necessary to get the
+potential energy into (km/sec)^2. &nbsp;We apologize for any pain the user
+experiences in checking these units, and will gladly try to help if a user
+needs it.<br>
+
+
+       <br>
+          &nbsp;&nbsp;&nbsp; The output from&nbsp; <tt>boz</tt> (and of VOBOZ,
+   since   this is the last step) consists of two files. &nbsp;The first,
+the   "output   bound zone file," is formatted as follows:<br>
+          <br>
+          4-byte integer: # of haloes/zones (including destroyed ones), and 
+ then,    for each halo (even the destroyed ones): {<br>
+          &nbsp;&nbsp;&nbsp; 4-byte integer: # of bound particles -- this 
+is  zero   for destroyed haloes<br>
+          &nbsp;&nbsp;&nbsp; an array of 4-byte integers containing the particle 
+   numbers  of each bound particle in the halo<br>
+          }<br>
+          <br>
+          &nbsp;&nbsp;&nbsp; The second output file, the "output text file,"
+  is  formatted  as &nbsp;follows:<br>
+        <br>
+          First line: Number of pre-unbinding zones; number of bound haloes,
+  and   then,  on one line for each BOUND halo: {<br>
+          &nbsp;&nbsp;&nbsp; An integer identifying the zone (this is the 
+same   as  in the  <tt>jovoz</tt> text file, and is the number of the halo 
+in the   "output bound   zone file")<br>
+          &nbsp;&nbsp;&nbsp; The number of bound particles, followed by the 
+ total    (pre-unbinding) number of particles, in the halo<br>
+          &nbsp;&nbsp;&nbsp; The ratio of the halo's "strongest link" (see
+ the   paper   for the definition) volume to its peak volume, called <i>r</i>
+ in   the paper<br>
+          &nbsp;&nbsp;&nbsp; The volume of the halo's peak particle -- note 
+ that   this  particle may have been unbound<br>
+          &nbsp;&nbsp;&nbsp; The <i>x</i>,<i> y</i>, and <i>z</i> coordinates 
+  of  the  halo's peak particle, in units of the boxsize<br>
+          &nbsp;&nbsp;&nbsp; <i>vx</i>, <i>vy</i>, and <i>vz</i>, the three 
+ coordinates    of the halo's velocity centroid<br>
+          }<br>
+  <br>
+ <br>
+</body>
+</html>

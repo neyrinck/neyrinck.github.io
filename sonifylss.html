@@ -1,0 +1,97 @@
+<!doctype html public "-//w3c//dtd html 4.0 transitional//en">
+<html>
+<head>
+   <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+   <meta name="Author" content="Mark Neyrinck">
+   <meta name="GENERATOR" content="Mozilla/4.79 [en] (X11; U; SunOS 5.8 sun4u) [Netscape]">
+   <title>LSS sonifications</title>
+</head>
+<body text="#FFFFCC" bgcolor="#000055" link="#AAAAFF" vlink="#009900" alink="#FF0000">
+
+<h1><b>Large-scale-structure sonifications</b></h1>
+
+<img src = "showdens_sm.png" width="423" height="360" alt="Simulation audiovisualization" usemap="#showdensmap" align=left hspace=30 vspace=10/>
+
+<map name="showdensmap">
+  <area shape="rect" coords="7,173,160,25" href="delta.mp3" alt="delta, z=0" />
+  <area shape="rect" coords="217,173,371,25" href="initial.mp3" alt="initial conditions" />
+  <area shape="rect" coords="7,353,160,204" href="logrho.mp3" alt="log(1+delta), z=0" />
+  <area shape="rect" coords="217,353,371,204" href="gauss.mp3" alt="log(1+delta), z=0" />
+</map>
+<p>
+<font size=+1><b>Click on each square for a sonification of that field.</b></font>
+
+<br> The waveforms that produce each sound are what a phonograph
+needle would encounter going through that representation of the
+density field at a speed of 3 Gpc/sec.  3 Gpc is about the distance to
+the farthest galaxies ever seen (by us) in the universe.  This speed
+can also be expressed as 9 billion light-years per second, or 300
+quadrillion (3x10^17) times the speed of light.
+</p><p>
+The density used is the average density measured in 2 Mpc/h (about 9
+million light-years) cubic cells, in
+the <a href="http://www.mpa-garching.mpg.de/galform/millennium/">Millennium
+simulation</a>, a very high-resolution N-body simulation of
+large-scale structure formation in the universe.
+
+<ul> 
+<li><a href="delta.mp3">delta</a> (&delta;) is the overdensity, density/(mean density) - 1.</li>
+
+<li><a href="logrho.mp3">log(1+delta)</a> is the natural logarithm of (density/(mean density)).</li>
+
+<li><a href="gauss.mp3">delta_Gauss</a> is the "Gaussianized" delta,
+in which the rank of cell densities in the grid is preserved, but a
+Gaussian (normal) distribution of delta is imposed.</li>
+
+<li><a href="initial.mp3">delta_initial</a> is delta in the initial
+conditions of the simulation when the universe was 1/128 of its
+current size, not long after the cosmic microwave background was
+emitted.</li> </ul>
+</p><p> The starkest difference among the sounds is, just as in the
+visualization, between delta and the other three fields.  The
+similarity of the three other fields' sounds suggests a similarity in
+their spatial power spectra.  This points to the scientific value of
+the log(1+&delta;) and Gaussianization transforms (not just for
+sonifications and visualizations), which we explore in the paper <a
+href="https://ui.adsabs.harvard.edu/abs/2009ApJ...698L..90N/">Rejuvenating the Matter Power Spectrum: Restoring Information with a Logarithmic Density Mapping</a>.
+
+</p><p>
+The sound waveforms are produced by going on a very squiggly path
+through the 3D grid, ordered along
+a <a href="http://en.wikipedia.org/wiki/Space-filling_curve">Peano-Hilbert
+space-filling curve</a>, used in the Millennium simulation data
+structures.  This type of path is arguably good for sonification,
+since it ensures that the sound encountered in a small span of time
+comes from a small spatial region in the grid.  Going on a
+straight-line path would make the sound be composed of very faraway
+regions even in a small timespan, which reduces the physical meaning
+of the sound.  Note that this curve has excursions in all three
+dimensions, and comes from a different region of the simulation than
+the one visualized above.  The path taken is 256^2 cells long,
+representing 1/256 of the total datacube.
+</p><p>
+To turn the waveforms into sounds, we used the python wave.py package.
+We play each waveform at full volume, i.e. setting the maximum and
+minimum amplitudes to the maximum and minimum values in the data.  The
+frame rate is quite low, only 1kHz; thus, this is the maximum possible
+frequency in the sound.</b></font>
+</p><p>
+Image, sounds, and text (c) Mark Neyrinck, Istvan Szapudi,
+and Alex Szalay.  Thanks to Ben Granett for the phonograph analogy.
+The Millennium Simulation databases used for this project and the web
+application providing online access to them were constructed as part
+of the activities of the German Astrophysical Virtual Observatory.
+</p>
+
+
+<script type="text/javascript">
+var gaJsHost = (("https:" == document.location.protocol) ? "https://ssl." : "http://www.");
+document.write(unescape("%3Cscript src='" + gaJsHost + "google-analytics.com/ga.js' type='text/javascript'%3E%3C/script%3E"));
+</script>
+<script type="text/javascript">
+try {
+var pageTracker = _gat._getTracker("UA-8128781-1");
+pageTracker._trackPageview();
+} catch(err) {}</script>
+</body>
+</html>

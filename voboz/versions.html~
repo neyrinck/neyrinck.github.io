@@ -1,0 +1,105 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <title>VOBOZ Versions and Wish List</title>
+                                                                        
+          
+  <meta http-equiv="content-type"
+ content="text/html; charset=ISO-8859-1">
+                                   
+  <meta name="author" content="Mark Neyrinck">
+                                   
+  <meta name="description" content="VOBOZ Documentation">
+</head>
+  <body text="#000000" bgcolor="#ffffff" link="#000099" vlink="#990099"
+ alink="#cc0000">
+                       
+<h1 align="center">VOBOZ</h1>
+                       
+<h3 align="center">Version History</h3>
+<br>
+
+<a href="voboz1.3.1.tgz">Version 1.3.1</a> (Apr 19, 2008):<br>
+ 1) jozov.c edited to work for both voids and clusters.  
+    Alpha version; not extensively tested.<br>
+
+<p>
+<a href="voboz1.3.tgz">Version 1.3</a> (Feb 29, 2008):<br>
+ By Rick Wagner:<br>
+ 1) voz1b1 now has an MPI version, voz1b1_mpi. The arguments for the parallel version are <pos file> <buffer size> <box size> <prefix> <n div>.  Usage examples are in examples/*mpi.bash <br>
+ 2) Three Python scripts are added in the bin directory:<br>
+      cull_subhalos--remove subhalos (not the particles, just the groups)<br>
+      writevtkpoints--write a VTK PolyData file of all particle positions<br>
+      writevtkhalos--write VTK PolyData files of all halo particle positions<br>
+      (The last two require the Python VTK bindings.)<br>
+ 3) To reduce their memory footprint, vozinit and voz1b1 now read in the position files in chunks. The size is defined in voz.h via N_CHUNK.<br>
+ 4) Made voz1b1 more flexibly handle period boundary conditions, by
+    duplicating buffer particles when needed. The maximum buffer size
+    is now (1 - 1/ndiv). This is useful for very small (32^3 or less)
+    particle counts. <br>
+ 5) Made the simulation grid size a command line argument to boz.<br>
+ 6) Corrected print statement in voztie.c <br>
+ 7) Corrected order of argument to fread and fwrite in several places.<br>
+ 8) Added memory deallocation to voz1b1.c to help parallel version.<br>
+ 9) Changed boz scale factor in posread to boxsize.<br>
+
+ By Mark Neyrinck:<br>
+ 1) Reduced the number of command-line arguments in jozov.c.  Now it assumes that the output of voz1b1, etc. is blabla.adj and blabla.vol; jozov simply takes blabla as an arg.<br>
+ 2) Changed output format for ZOBOV's jozov.c. Now all three output
+    files are in in ASCII format: <br>
+	.txt: list of voids along with data about them<br>
+	.zone: particles in each zone<br>
+	.void: zones in each void, in order of addition to the void.  Each
+		zone-adding event is also now marked with the density contrast
+		at which it happens<br>
+ 3) Included post-processing Python routines (in bin/zobovpostproc.py)
+    that implement two strategies for determining edges of large
+    voids, described in Sect. 2.5 of arXiv:0712.3049.  These require
+    the new .void format.<Br>
+
+<p>
+<a href="voboz1.2">Version 1.2:</a> (Jan 16, 2008) VOBOZ, ZOBOV, and Qhull are now in a single package.  Most of the changes were implemented by Rick Wagner. <br> His changes:<br>
+ 1) VOBOZ and ZOBOV can be either single- or double-precision; they accept the precision settings of Qhull.<br>
+ 2) Corrected particle indexing in boz.c.*<br>
+ 3) Moved qhull_a.h into voz.h.<br>
+ 4) Moved common defines into voz.h.<br>
+ 5) Fixed first array error in readfiles.c:posread*<br>
+ 6) Makefile changes, including clean and install targets.<br>
+ 7) Included some example particle sets.<br>
+Mine:<br>
+ 8) voztie.c no longer dies if the volumes measured for a particle differ.  Tiny differences now ignored.<br>
+ 9) VOBOZ, ZOBOV combined into a single package<br>
+* - these appear to be bugs in v.1.1 or v.1.1.1, but probably not v.1.03.
+<p>
+
+<a href="voboz1.1.1.tgz">Version 1.1.1</a> (Jan 5, 2008) A bug in the not-entirely-essential vozinit program fixed.
+<p>
+
+<a href="voboz1.1.tar.gz">Version 1.1</a>: (Jan 16, 2007) (not well-tested) Many
+little changes, including decreased memory waste, and reporting of the
+most-bound particles.  boz.c also tries unbinding with both the
+velocity centroid of the core zone of a halo, and the entire halo.  If you want to know more about 1.1, please email me.
+<p>
+
+<a href="voboz1.03.tar.gz">Version 1.03</a>: (Jan 16, 2007) In <tt>boz.c</tt>, fixed
+another small bug in the kinetic energy estimation.  The bug would slightly
+affect spread-out but unmassive small haloes on the edge of a periodic
+box.
+<p>
+
+<a href="voboz1.02.tar.gz">Version 1.02</a>: (Dec 31, 2004) In
+ <tt>boz.c</tt>, fixed a bug in the kinetic energy calculation when
+ using the grid (i.e. for the largest haloes).  The kinetic energy had
+ been somewhat underestimated, in a nonisotropic way.<br>
+Also in <tt>boz.c</tt>, made the scale factor <i>a</i> into a command-line parameter.
+<p>
+<a href="voboz1.01.tar.gz">Version 1.01</a>: (Feb 22, 2004) Fixed a
+ couple of minor bugs, made Omega_matter a command-line parameter
+ instead of hard-coded.<br>
+  <br>
+
+<p> Qhull was not included with VOBOZ before v.1.2.  You can find the two latest versions of it at <a href="qhull2002.1.tgz">qhull2002.1.tgz</a> and <a href="qhull-2003.1-src.tgz">qhull-2003.1-src.tgz</a>.  Alternatively, you can pick them up at <a href="http://www.qhull.org">http://www.qhull.org</a>.
+
+   
+</body>
+</html>
